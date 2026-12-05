@@ -2,14 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Cutscene : MonoBehaviour
 {
     public List<Sprite> sprites = new List<Sprite>();
     public List<string> dialogue = new List<string>();
+    [SerializeField] private string battleSceneName = "BattleScene";
+
     private bool canSpeak = false;
     private bool isSpeaking = true;
+    private bool isLoadingScene = false;
     private GameObject _talkPanel;
     public TextMeshProUGUI _talkText;
     public Image cutsceneImage;
@@ -17,23 +21,25 @@ public class Cutscene : MonoBehaviour
 
     private void Start()
     {
-
         _talkPanel = GameObject.Find(HW3Structs.GameObjects.talkPanel);
         //_talkPanel.SetActive(false);
         _talkText.text = dialogue[0];
         cutsceneImage.sprite = sprites[0];
-
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (isLoadingScene) return;
+
         if (isSpeaking && Input.GetKeyDown(KeyCode.E))
         {
             if (dialogue.Count - 1 == _talkIndex)
             {
                 isSpeaking = false;
-               // _talkPanel.SetActive(false);
+                // _talkPanel.SetActive(false);
+                isLoadingScene = true;
+                SceneManager.LoadScene(battleSceneName);
             }
             else
             {
@@ -47,7 +53,7 @@ public class Cutscene : MonoBehaviour
             isSpeaking = true;
             //_talkPanel.SetActive(true);
             _talkIndex = 0;
-            _talkText.text = dialogue[_talkIndex]; 
+            _talkText.text = dialogue[_talkIndex];
         }
     }
 

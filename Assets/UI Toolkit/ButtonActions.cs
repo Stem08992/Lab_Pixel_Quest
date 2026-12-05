@@ -1,6 +1,6 @@
-
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections;
 
@@ -11,16 +11,26 @@ public class ButtonActions : MonoBehaviour
     [Header("TextMeshPro")]
     public TMP_Text answerText;
     public TMP_Text feedbackText;
+    public TMP_Text scoreText;
+
+    [Header("Score & End Scene")]
+    [Tooltip("Optional: exact name of a UI Toolkit Label if your score box is in UXML instead of TMP_Text")]
+    [SerializeField] private string scoreLabelName = "scoreLabel";
+    [SerializeField] private int targetCorrectAnswers = 4;
+    [SerializeField] private string endSceneName = "EndScene";
 
     [Header("Math Generator")]
     public MathQuestionGenerator mathGenerator;
 
+    private Label scoreLabel;
+    private int currentCorrectAnswers = 0;
     private string playerAnswer = "";
     private bool checkingAnswer = false;
 
     void OnEnable()
     {
         var root = uiDocument.rootVisualElement;
+        scoreLabel = root.Q<Label>(scoreLabelName);
 
         root.Q<Button>("btn0").clicked += () => NumberClicked(0);
         root.Q<Button>("btn1").clicked += () => NumberClicked(1);
@@ -48,6 +58,7 @@ public class ButtonActions : MonoBehaviour
     {
         answerText.text = "";
         feedbackText.text = "";
+        UpdateScoreDisplay();
     }
 
     void NumberClicked(int number)
@@ -99,9 +110,17 @@ public class ButtonActions : MonoBehaviour
     {
         checkingAnswer = true;
 
+        currentCorrectAnswers++;
+        UpdateScoreDisplay();
         feedbackText.text = "Correct!";
 
         yield return new WaitForSeconds(3f);
+
+        if (currentCorrectAnswers >= targetCorrectAnswers)
+        {
+            SceneManager.LoadScene(endSceneName);
+            yield break;
+        }
 
         feedbackText.text = "";
 
@@ -111,6 +130,21 @@ public class ButtonActions : MonoBehaviour
         mathGenerator.GenerateQuestion();
 
         checkingAnswer = false;
+    }
+
+    private void UpdateScoreDisplay()
+    {
+        string formattedScore = $"{currentCorrectAnswers}/{targetCorrectAnswers}";
+
+        if (scoreText != null)
+        {
+            scoreText.text = formattedScore;
+        }
+
+        if (scoreLabel != null)
+        {
+            scoreLabel.text = formattedScore;
+        }
     }
 
     void runClicked()
