@@ -1,11 +1,16 @@
+
 using UnityEngine;
 using TMPro;
 
 public class MathQuestionGenerator : MonoBehaviour
 {
-    public TextMeshProUGUI questionText;
+    [Header("Equation Display")]
+    public TMP_Text equationText;
 
-    public int result = 0;
+    [Header("Question Values")]
+    public int numberA;
+    public int numberB;
+    public int result;
 
     void Start()
     {
@@ -14,14 +19,24 @@ public class MathQuestionGenerator : MonoBehaviour
 
     public void GenerateQuestion()
     {
-        int num1 = Random.Range(1, 11);
-        int num2 = Random.Range(1, 11);
+        // Generate random numbers
+        numberA = Random.Range(1, 10);
+        numberB = Random.Range(1, 10);
 
-        int operation = Random.Range(0, 2);
+        // Calculate addition only
+        result = numberA + numberB;
 
-        if (operation == 0)
+        // Display addition equation
+        if (equationText != null)
         {
-            questionText.text = num1 + " + " + num2 + " = ?";
-            result = num1 + num2;
-        } }}
-      
+            equationText.text = numberA + " + " + numberB + " = ?";
+        }
+        else
+        {
+            Debug.LogError("Equation Text is not assigned!");
+        }
+
+        Debug.Log("Question: " + numberA + " + " + numberB + " = ?");
+        Debug.Log("Correct Answer: " + result);
+    }
+}
